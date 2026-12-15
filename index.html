@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Journal</title>
+
+  <!-- Google Fonts: Caveat for handwritten journal text, Lora for small serif title, Inter for crisp UI controls -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --text-ink: #292524;
+      --text-muted: #78716C;
+      --text-placeholder: #A8A29E;
+      --accent: #B45309;
+      --accent-hover: #92400E;
+      --accent-soft: #FEF3C7;
+      --accent-soft-text: #92400E;
+      --border-subtle: #EAE3D8;
+      --scrollbar-thumb: #D6C7B2;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --shadow-card: 0 2px 12px rgba(41, 37, 36, 0.05), 0 1px 3px rgba(41, 37, 36, 0.04);
+      --shadow-lock: 0 8px 30px rgba(41, 37, 36, 0.07), 0 1px 4px rgba(41, 37, 36, 0.04);
+
+      --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+      --font-serif: 'Lora', Georgia, Cambria, serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      /* Firefox thin scrollbar */
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+      background-color: var(--bg-page);
+    }
+
+    /* WebKit thin scrollbar on the far right of the page */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #C4B197;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       LOCK SCREEN (FIRST VISIT & RETURNING UNLOCK)
+       ========================================================================== */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow-lock);
+      border: 1px solid rgba(214, 199, 178, 0.35);
+    }
+
+    .lock-card.shake {
+      animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(5px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    .lock-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .lock-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      text-align: center;
+      margin: 0 0 6px;
+      color: var(--text-ink);
+    }
+
+    .lock-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 0 24px;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 10px 40px 10px 12px;
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      color: var(--text-ink);
+      background-color: #FCFBF9;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .password-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+      background-color: #FFFFFF;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--text-ink);
+      background-color: rgba(41, 37, 36, 0.05);
+    }
+
+    .lock-error {
+      font-size: 13px;
+      color: var(--danger);
+      background-color: var(--danger-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin: 12px 0 0;
+      line-height: 1.4;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 11px 16px;
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .lock-warning {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .lock-footer-link-wrap {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--accent-hover);
+      background-color: rgba(180, 83, 9, 0.07);
+    }
+
+    /* ==========================================================================
+       MAIN JOURNAL LAYOUT & HEADER
+       ========================================================================== */
+    .journal-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    .journal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding: 4px 2px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-ink);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      user-select: none;
+    }
+
+    .save-status.visible {
+      opacity: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-ink);
+      background-color: rgba(41, 37, 36, 0.05);
+      border-color: rgba(214, 199, 178, 0.5);
+    }
+
+    .icon-btn.lock-btn:hover {
+      color: var(--accent);
+      background-color: rgba(180, 83, 9, 0.08);
+      border-color: rgba(180, 83, 9, 0.2);
+    }
+
+    /* ==========================================================================
+       DAY CARDS & SECTIONS
+       ========================================================================== */
+    .feed {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day-card {
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      padding: 28px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(214, 199, 178, 0.28);
+    }
+
+    .date-badge {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent-soft-text);
+      background-color: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 9999px;
+      margin-bottom: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    .section-block + .section-block {
+      margin-top: 18px;
+    }
+
+    .section-heading {
+      font-family: var(--font-hand);
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--accent);
+      margin: 0 0 2px;
+      user-select: none;
+    }
+
+    .bullet-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .bullet-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .bullet-dot {
+      font-family: var(--font-hand);
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      user-select: none;
+      flex-shrink: 0;
+      padding-left: 2px;
+    }
+
+    .bullet-input {
+      width: 100%;
+      font-family: var(--font-hand);
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--text-ink);
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      padding: 0;
+      margin: 0;
+      min-height: 31.5px; /* 21px * 1.5 */
+      display: block;
+    }
+
+    .bullet-input::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE ADJUSTMENTS
+       ========================================================================== */
+    @media (max-width: 520px) {
+      .journal-container {
+        padding: 18px 14px 56px;
+      }
+
+      .journal-header {
+        margin-bottom: 20px;
+      }
+
+      .day-card {
+        padding: 22px 18px;
+        margin-bottom: 18px;
+      }
+
+      .icon-btn .btn-label {
+        display: none;
+      }
+
+      .icon-btn {
+        padding: 7px 8px;
+      }
+
+      .lock-card {
+        padding: 26px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden file input used for importing JSON backups -->
+  <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+
+  <!-- ========================================================================
+       LOCK SCREEN VIEW
+       ======================================================================== -->
+  <main id="lockScreen" class="lock-screen">
+    <section class="lock-card" id="lockCard" aria-labelledby="lockHeading">
+      <div class="lock-icon-wrap" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <h1 class="lock-title" id="lockHeading">My Journal</h1>
+      <p class="lock-subtitle" id="lockSubtitle">Create a password for this journal</p>
+
+      <form id="lockForm" novalidate>
+        <!-- Primary password field (Create Password or Enter Password) -->
+        <div class="field-group">
+          <label class="field-label" for="passwordInput" id="passwordLabel">Create Password</label>
+          <div class="password-wrap">
+            <input
+              id="passwordInput"
+              class="password-input"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              data-toggle-target="passwordInput"
+              aria-label="Show password"
+              title="Show or hide password"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Confirm password field (shown only on first-time setup) -->
+        <div class="field-group" id="confirmGroup">
+          <label class="field-label" for="confirmPasswordInput">Confirm Password</label>
+          <div class="password-wrap">
+            <input
+              id="confirmPasswordInput"
+              class="password-input"
+              type="password"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              data-toggle-target="confirmPasswordInput"
+              aria-label="Show confirm password"
+              title="Show or hide password"
+            ></button>
+          </div>
+        </div>
+
+        <p id="lockError" class="lock-error" role="alert" hidden></p>
+
+        <button type="submit" id="lockSubmitBtn" class="primary-btn">Create My Journal</button>
+      </form>
+
+      <p class="lock-warning" id="lockWarning">
+        Forgot password? Entries cannot be recovered without it.
+      </p>
+
+      <div class="lock-footer-link-wrap" id="lockImportWrap" hidden>
+        <button type="button" id="lockImportBtn" class="text-link-btn">Import backup</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       UNLOCKED JOURNAL VIEW
+       ======================================================================== -->
+  <div id="journalApp" class="journal-container" hidden>
+    <header class="journal-header">
+      <div class="header-left">
+        <h1 class="brand-title">My Journal</h1>
+        <span id="saveStatus" class="save-status" aria-live="polite">Saved</span>
+      </div>
+
+      <nav class="header-actions" aria-label="Journal controls">
+        <button type="button" id="exportBtn" class="icon-btn" title="Export encrypted backup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="btn-label">Export</span>
+        </button>
+
+        <button type="button" id="headerImportBtn" class="icon-btn" title="Import encrypted backup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span class="btn-label">Import</span>
+        </button>
+
+        <button type="button" id="lockBtn" class="icon-btn lock-btn" title="Lock journal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span class="btn-label">Lock</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="journalFeed" class="feed" aria-label="Journal entries"></main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         CONSTANTS & CONFIGURATION
+         ======================================================================== */
+      const STORAGE_SALT_KEY = 'journal_salt';
+      const STORAGE_VERIFIER_KEY = 'journal_verifier';
+      const ENTRY_KEY_PREFIX = 'journal_entry_';
+      const VERIFIER_PLAINTEXT = 'journal-ok';
+
+      const PBKDF2_ITERATIONS = 200000;
+      const MIN_PASSWORD_LENGTH = 4;
+      const AUTO_SAVE_DELAY_MS = 500;
+      const AUTO_LOCK_IDLE_MS = 5 * 60 * 1000; // 5 minutes
+
+      const SECTIONS = [
+        { key: 'today', label: 'Today' },
+        { key: 'wins', label: 'Wins' },
+        { key: 'thoughts', label: 'Thoughts' },
+        { key: 'tomorrow', label: 'Tomorrow' }
+      ];
+
+      const EYE_OPEN_SVG = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>`;
+
+      const EYE_CLOSED_SVG = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>`;
+
+      /* ========================================================================
+         IN-MEMORY APPLICATION STATE
+         Note: derivedKey is NEVER saved to disk/localStorage.
+         ======================================================================== */
+      let derivedKey = null;
+      let entriesByDate = new Map(); // Map<string, EntryObject>
+      let saveTimers = new Map();    // Map<string, number>
+      let saveStatusTimer = null;
+      let autoLockTimer = null;
+      let isSetupMode = false;
+
+      /* ========================================================================
+         DOM REFERENCES
+         ======================================================================== */
+      const lockScreen = document.getElementById('lockScreen');
+      const lockCard = document.getElementById('lockCard');
+      const lockSubtitle = document.getElementById('lockSubtitle');
+      const lockForm = document.getElementById('lockForm');
+      const passwordLabel = document.getElementById('passwordLabel');
+      const passwordInput = document.getElementById('passwordInput');
+      const confirmGroup = document.getElementById('confirmGroup');
+      const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+      const lockError = document.getElementById('lockError');
+      const lockSubmitBtn = document.getElementById('lockSubmitBtn');
+      const lockWarning = document.getElementById('lockWarning');
+      const lockImportWrap = document.getElementById('lockImportWrap');
+      const lockImportBtn = document.getElementById('lockImportBtn');
+
+      const journalApp = document.getElementById('journalApp');
+      const journalFeed = document.getElementById('journalFeed');
+      const saveStatus = document.getElementById('saveStatus');
+      const exportBtn = document.getElementById('exportBtn');
+      const headerImportBtn = document.getElementById('headerImportBtn');
+      const lockBtn = document.getElementById('lockBtn');
+      const importFileInput = document.getElementById('importFileInput');
+
+      /* ========================================================================
+         DATE UTILITIES (LOCAL TIME)
+         ======================================================================== */
+      function getTodayKey() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function formatDisplayDate(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+        const monthName = dateObj.toLocaleDateString('en-US', { month: 'short' });
+        return `${weekday}, ${d} ${monthName} ${y}`;
+      }
+
+      function createEmptyEntry(dateKey) {
+        return {
+          date: dateKey,
+          today: [''],
+          wins: [''],
+          thoughts: [''],
+          tomorrow: ['']
+        };
+      }
+
+      /* ========================================================================
+         WEB CRYPTO HELPERS (AES-GCM 256 + PBKDF2 SHA-256)
+         ======================================================================== */
+      function bytesToBase64(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const chunk = bytes.subarray(i, i + chunkSize);
+          binary += String.fromCharCode.apply(null, chunk);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function deriveAesKey(password, saltBytes) {
+        const encoder = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          encoder.encode(password),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+
+        return window.crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: saltBytes,
+            iterations: PBKDF2_ITERATIONS,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptText(key, plaintext) {
+        const encoder = new TextEncoder();
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const cipherBuffer = await window.crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          key,
+          encoder.encode(plaintext)
+        );
+        return JSON.stringify({
+          iv: bytesToBase64(iv),
+          ct: bytesToBase64(new Uint8Array(cipherBuffer))
+        });
+      }
+
+      async function decryptText(key, packedJson) {
+        const parsed = JSON.parse(packedJson);
+        const iv = base64ToBytes(parsed.iv);
+        const ct = base64ToBytes(parsed.ct);
+        const plainBuffer = await window.crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv },
+          key,
+          ct
+        );
+        return new TextDecoder().decode(plainBuffer);
+      }
+
+      /* ========================================================================
+         LOCALSTORAGE HELPERS
+         ======================================================================== */
+      function hasExistingJournal() {
+        return Boolean(
+          localStorage.getItem(STORAGE_SALT_KEY) &&
+          localStorage.getItem(STORAGE_VERIFIER_KEY)
+        );
+      }
+
+      function getStoredEntryKeys() {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(ENTRY_KEY_PREFIX)) {
+            keys.push(k);
+          }
+        }
+        return keys;
+      }
+
+      /* ========================================================================
+         LOCK SCREEN UI & AUTHENTICATION
+         ======================================================================== */
+      function showLockError(message, shouldShake = false) {
+        lockError.textContent = message;
+        lockError.hidden = false;
+        if (shouldShake) {
+          lockCard.classList.remove('shake');
+          void lockCard.offsetWidth; // Force reflow so animation replays
+          lockCard.classList.add('shake');
+        }
+      }
+
+      function clearLockError() {
+        lockError.textContent = '';
+        lockError.hidden = true;
+      }
+
+      function resetPasswordVisibility() {
+        document.querySelectorAll('.eye-btn').forEach((btn) => {
+          const targetId = btn.getAttribute('data-toggle-target');
+          const input = document.getElementById(targetId);
+          if (input) input.type = 'password';
+          btn.innerHTML = EYE_OPEN_SVG;
+          btn.setAttribute('aria-label', 'Show password');
+        });
+      }
+
+      function renderLockScreen() {
+        isSetupMode = !hasExistingJournal();
+        clearLockError();
+        passwordInput.value = '';
+        confirmPasswordInput.value = '';
+        resetPasswordVisibility();
+
+        if (isSetupMode) {
+          lockSubtitle.textContent = 'Create a password for this journal';
+          passwordLabel.textContent = 'Create Password';
+          passwordInput.setAttribute('autocomplete', 'new-password');
+          confirmGroup.hidden = false;
+          lockSubmitBtn.textContent = 'Create My Journal';
+          lockWarning.hidden = false;
+          lockImportWrap.hidden = true;
+        } else {
+          lockSubtitle.textContent = 'Enter your password to unlock';
+          passwordLabel.textContent = 'Enter Password';
+          passwordInput.setAttribute('autocomplete', 'current-password');
+          confirmGroup.hidden = true;
+          lockSubmitBtn.textContent = 'Unlock';
+          lockWarning.hidden = true;
+          lockImportWrap.hidden = false;
+        }
+
+        journalApp.hidden = true;
+        lockScreen.hidden = false;
+        passwordInput.focus();
+      }
+
+      async function handleCreateJournal(password, confirmPassword) {
+        if (password.length < MIN_PASSWORD_LENGTH) {
+          showLockError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`, true);
+          return;
+        }
+        if (password !== confirmPassword) {
+          showLockError('Passwords do not match.', true);
+          return;
+        }
+
+        lockSubmitBtn.disabled = true;
+        try {
+          const saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
+          const key = await deriveAesKey(password, saltBytes);
+          const verifierToken = await encryptText(key, VERIFIER_PLAINTEXT);
+
+          localStorage.setItem(STORAGE_SALT_KEY, bytesToBase64(saltBytes));
+          localStorage.setItem(STORAGE_VERIFIER_KEY, verifierToken);
+
+          derivedKey = key;
+          await openJournal();
+        } catch (err) {
+          console.error('Setup failed:', err);
+          showLockError('Could not initialize encryption in this browser.');
+        } finally {
+          lockSubmitBtn.disabled = false;
+        }
+      }
+
+      async function handleUnlockJournal(password) {
+        if (!password) {
+          showLockError('Wrong password', true);
+          return;
+        }
+
+        lockSubmitBtn.disabled = true;
+        try {
+          const saltB64 = localStorage.getItem(STORAGE_SALT_KEY);
+          const verifierJson = localStorage.getItem(STORAGE_VERIFIER_KEY);
+          if (!saltB64 || !verifierJson) {
+            renderLockScreen();
+            return;
+          }
+
+          const saltBytes = base64ToBytes(saltB64);
+          const candidateKey = await deriveAesKey(password, saltBytes);
+          const decrypted = await decryptText(candidateKey, verifierJson);
+
+          if (decrypted !== VERIFIER_PLAINTEXT) {
+            showLockError('Wrong password', true);
+            return;
+          }
+
+          derivedKey = candidateKey;
+          await openJournal();
+        } catch {
+          // AES-GCM throws an OperationError when authentication tag fails (wrong password)
+          showLockError('Wrong password', true);
+        } finally {
+          lockSubmitBtn.disabled = false;
+        }
+      }
+
+      /* ========================================================================
+         AUTO-LOCK & SESSION MANAGEMENT
+         ======================================================================== */
+      function resetAutoLockTimer() {
+        if (!derivedKey) return;
+        if (autoLockTimer) clearTimeout(autoLockTimer);
+        autoLockTimer = setTimeout(() => {
+          lockJournal();
+        }, AUTO_LOCK_IDLE_MS);
+      }
+
+      async function flushAllPendingSaves() {
+        const pendingDates = Array.from(saveTimers.keys());
+        for (const dateKey of pendingDates) {
+          clearTimeout(saveTimers.get(dateKey));
+          saveTimers.delete(dateKey);
+          await persistEntry(dateKey, false);
+        }
+      }
+
+      async function lockJournal() {
+        if (autoLockTimer) {
+          clearTimeout(autoLockTimer);
+          autoLockTimer = null;
+        }
+        // Save any pending edits before wiping the key from memory
+        if (derivedKey && saveTimers.size > 0) {
+          await flushAllPendingSaves();
+        }
+        saveTimers.forEach((t) => clearTimeout(t));
+        saveTimers.clear();
+
+        // Wipe key and decrypted data from memory & DOM
+        derivedKey = null;
+        entriesByDate.clear();
+        journalFeed.innerHTML = '';
+        saveStatus.classList.remove('visible');
+
+        renderLockScreen();
+      }
+
+      /* ========================================================================
+         LOAD, DECRYPT & RENDER JOURNAL FEED
+         ======================================================================== */
+      async function openJournal() {
+        entriesByDate.clear();
+        const storedKeys = getStoredEntryKeys();
+
+        for (const storageKey of storedKeys) {
+          const dateKey = storageKey.slice(ENTRY_KEY_PREFIX.length);
+          const encryptedPayload = localStorage.getItem(storageKey);
+          if (!encryptedPayload) continue;
+          try {
+            const plainJson = await decryptText(derivedKey, encryptedPayload);
+            const parsed = JSON.parse(plainJson);
+            entriesByDate.set(dateKey, normalizeEntry(dateKey, parsed));
+          } catch (err) {
+            console.error(`Failed to decrypt entry ${dateKey}:`, err);
+          }
+        }
+
+        // Automatically create today's empty card at the top if it doesn't exist
+        const todayKey = getTodayKey();
+        if (!entriesByDate.has(todayKey)) {
+          const todayEntry = createEmptyEntry(todayKey);
+          entriesByDate.set(todayKey, todayEntry);
+          await persistEntry(todayKey, false);
+        }
+
+        lockScreen.hidden = true;
+        journalApp.hidden = false;
+        passwordInput.value = '';
+        confirmPasswordInput.value = '';
+
+        renderFeed();
+        resetAutoLockTimer();
+      }
+
+      function normalizeEntry(dateKey, raw) {
+        const entry = { date: dateKey };
+        for (const sec of SECTIONS) {
+          const list = Array.isArray(raw[sec.key]) ? raw[sec.key].map(String) : [''];
+          entry[sec.key] = list.length > 0 ? list : [''];
+        }
+        return entry;
+      }
+
+      function renderFeed() {
+        journalFeed.innerHTML = '';
+        const todayKey = getTodayKey();
+
+        // Sort descending by YYYY-MM-DD so newest day is on top
+        const sortedDates = Array.from(entriesByDate.keys()).sort((a, b) => b.localeCompare(a));
+
+        for (const dateKey of sortedDates) {
+          const entry = entriesByDate.get(dateKey);
+          const cardEl = buildDayCard(entry, dateKey === todayKey);
+          journalFeed.appendChild(cardEl);
+        }
+
+        // Resize all textareas after cards are mounted in the DOM
+        requestAnimationFrame(() => {
+          journalFeed.querySelectorAll('.bullet-input').forEach(autoResizeTextarea);
+        });
+      }
+
+      function buildDayCard(entry, isToday) {
+        const card = document.createElement('article');
+        card.className = 'day-card';
+        card.dataset.date = entry.date;
+
+        const dateBadge = document.createElement('div');
+        dateBadge.className = 'date-badge';
+        dateBadge.textContent = formatDisplayDate(entry.date);
+        card.appendChild(dateBadge);
+
+        for (const sec of SECTIONS) {
+          const sectionBlock = document.createElement('section');
+          sectionBlock.className = 'section-block';
+
+          const heading = document.createElement('h2');
+          heading.className = 'section-heading';
+          heading.textContent = sec.label;
+          sectionBlock.appendChild(heading);
+
+          const listEl = document.createElement('ul');
+          listEl.className = 'bullet-list';
+          listEl.dataset.section = sec.key;
+
+          const items = entry[sec.key];
+          items.forEach((text, index) => {
+            const row = buildBulletRow(entry.date, sec.key, text, isToday && index === 0 && items.length === 1);
+            listEl.appendChild(row);
+          });
+
+          sectionBlock.appendChild(listEl);
+          card.appendChild(sectionBlock);
+        }
+
+        return card;
+      }
+
+      function buildBulletRow(dateKey, sectionKey, value, showPlaceholder) {
+        const li = document.createElement('li');
+        li.className = 'bullet-row';
+
+        const dot = document.createElement('span');
+        dot.className = 'bullet-dot';
+        dot.textContent = '•';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'bullet-input';
+        textarea.rows = 1;
+        textarea.value = value;
+        if (showPlaceholder) {
+          textarea.placeholder = 'Write here...';
+        }
+
+        textarea.addEventListener('input', () => {
+          autoResizeTextarea(textarea);
+          syncSectionFromDOM(dateKey, sectionKey, textarea.closest('.bullet-list'));
+          scheduleSave(dateKey);
+        });
+
+        textarea.addEventListener('keydown', (e) => {
+          handleBulletKeydown(e, dateKey, sectionKey, li, textarea);
+        });
+
+        li.appendChild(dot);
+        li.appendChild(textarea);
+        return li;
+      }
+
+      function autoResizeTextarea(el) {
+        el.style.height = 'auto';
+        el.style.height = `${el.scrollHeight}px`;
+      }
+
+      function updateSectionPlaceholders(dateKey, listEl) {
+        const isToday = dateKey === getTodayKey();
+        const inputs = listEl.querySelectorAll('.bullet-input');
+        inputs.forEach((input, idx) => {
+          if (isToday && inputs.length === 1 && idx === 0) {
+            input.placeholder = 'Write here...';
+          } else {
+            input.removeAttribute('placeholder');
+          }
+        });
+      }
+
+      function syncSectionFromDOM(dateKey, sectionKey, listEl) {
+        const entry = entriesByDate.get(dateKey);
+        if (!entry || !listEl) return;
+        const values = Array.from(listEl.querySelectorAll('.bullet-input')).map((el) => el.value);
+        entry[sectionKey] = values.length > 0 ? values : [''];
+        updateSectionPlaceholders(dateKey, listEl);
+      }
+
+      /* ========================================================================
+         BULLET KEYBOARD INTERACTIONS (ENTER = NEW BULLET, BACKSPACE = REMOVE)
+         ======================================================================== */
+      function handleBulletKeydown(e, dateKey, sectionKey, currentLi, textarea) {
+        const listEl = currentLi.parentElement;
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          // Split text at caret position so mid-line Enter feels natural
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          const before = textarea.value.slice(0, start);
+          const after = textarea.value.slice(end);
+
+          textarea.value = before;
+          autoResizeTextarea(textarea);
+
+          const newLi = buildBulletRow(dateKey, sectionKey, after, false);
+          currentLi.insertAdjacentElement('afterend', newLi);
+
+          const newInput = newLi.querySelector('.bullet-input');
+          autoResizeTextarea(newInput);
+          newInput.focus();
+          newInput.setSelectionRange(0, 0);
+
+          syncSectionFromDOM(dateKey, sectionKey, listEl);
+          scheduleSave(dateKey);
+          return;
+        }
+
+        if (e.key === 'Backspace' && textarea.value === '') {
+          const rows = listEl.querySelectorAll('.bullet-row');
+          if (rows.length > 1) {
+            e.preventDefault();
+            const prevLi = currentLi.previousElementSibling;
+            const nextLi = currentLi.nextElementSibling;
+            currentLi.remove();
+
+            if (prevLi) {
+              const prevInput = prevLi.querySelector('.bullet-input');
+              prevInput.focus();
+              const len = prevInput.value.length;
+              prevInput.setSelectionRange(len, len);
+            } else if (nextLi) {
+              const nextInput = nextLi.querySelector('.bullet-input');
+              nextInput.focus();
+              nextInput.setSelectionRange(0, 0);
+            }
+
+            syncSectionFromDOM(dateKey, sectionKey, listEl);
+            scheduleSave(dateKey);
+          }
+          return;
+        }
+
+        // Smooth vertical navigation between bullets with ArrowUp / ArrowDown
+        if (e.key === 'ArrowUp' && textarea.selectionStart === 0 && textarea.selectionEnd === 0) {
+          const prevLi = currentLi.previousElementSibling;
+          if (prevLi) {
+            e.preventDefault();
+            const prevInput = prevLi.querySelector('.bullet-input');
+            prevInput.focus();
+            const len = prevInput.value.length;
+            prevInput.setSelectionRange(len, len);
+          }
+        } else if (
+          e.key === 'ArrowDown' &&
+          textarea.selectionStart === textarea.value.length &&
+          textarea.selectionEnd === textarea.value.length
+        ) {
+          const nextLi = currentLi.nextElementSibling;
+          if (nextLi) {
+            e.preventDefault();
+            const nextInput = nextLi.querySelector('.bullet-input');
+            nextInput.focus();
+            nextInput.setSelectionRange(0, 0);
+          }
+        }
+      }
+
+      /* ========================================================================
+         AUTO-SAVE WITH 500MS DEBOUNCE
+         ======================================================================== */
+      function scheduleSave(dateKey) {
+        if (!derivedKey) return;
+        if (saveTimers.has(dateKey)) {
+          clearTimeout(saveTimers.get(dateKey));
+        }
+        const timerId = setTimeout(() => {
+          saveTimers.delete(dateKey);
+          persistEntry(dateKey, true);
+        }, AUTO_SAVE_DELAY_MS);
+        saveTimers.set(dateKey, timerId);
+      }
+
+      async function persistEntry(dateKey, showIndicator = true) {
+        if (!derivedKey) return;
+        const entry = entriesByDate.get(dateKey);
+        if (!entry) return;
+
+        try {
+          const encrypted = await encryptText(derivedKey, JSON.stringify(entry));
+          localStorage.setItem(`${ENTRY_KEY_PREFIX}${dateKey}`, encrypted);
+          if (showIndicator) {
+            flashSavedIndicator();
+          }
+        } catch (err) {
+          console.error(`Failed to save entry ${dateKey}:`, err);
+        }
+      }
+
+      function flashSavedIndicator() {
+        saveStatus.textContent = 'Saved';
+        saveStatus.classList.add('visible');
+        if (saveStatusTimer) clearTimeout(saveStatusTimer);
+        saveStatusTimer = setTimeout(() => {
+          saveStatus.classList.remove('visible');
+        }, 1800);
+      }
+
+      /* ========================================================================
+         EXPORT & IMPORT ENCRYPTED BACKUPS
+         ======================================================================== */
+      async function exportBackup() {
+        if (!hasExistingJournal()) return;
+        await flushAllPendingSaves();
+
+        const entries = {};
+        for (const storageKey of getStoredEntryKeys()) {
+          const dateKey = storageKey.slice(ENTRY_KEY_PREFIX.length);
+          entries[dateKey] = localStorage.getItem(storageKey);
+        }
+
+        const backupPayload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          salt: localStorage.getItem(STORAGE_SALT_KEY),
+          verifier: localStorage.getItem(STORAGE_VERIFIER_KEY),
+          entries
+        };
+
+        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], {
+          type: 'application/json'
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `my-journal-backup-${getTodayKey()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function triggerImportPicker() {
+        importFileInput.value = '';
+        importFileInput.click();
+      }
+
+      async function handleImportFile(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+
+          if (!data || typeof data.salt !== 'string' || typeof data.verifier !== 'string' || typeof data.entries !== 'object') {
+            alert('Invalid backup file format.');
+            return;
+          }
+
+          if (hasExistingJournal()) {
+            const confirmed = window.confirm(
+              'Importing a backup will overwrite your current journal data in this browser. Continue?'
+            );
+            if (!confirmed) return;
+          }
+
+          // Clear existing journal keys before restoring backup
+          for (const oldKey of getStoredEntryKeys()) {
+            localStorage.removeItem(oldKey);
+          }
+
+          localStorage.setItem(STORAGE_SALT_KEY, data.salt);
+          localStorage.setItem(STORAGE_VERIFIER_KEY, data.verifier);
+
+          for (const [dateKey, encryptedValue] of Object.entries(data.entries)) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && typeof encryptedValue === 'string') {
+              localStorage.setItem(`${ENTRY_KEY_PREFIX}${dateKey}`, encryptedValue);
+            }
+          }
+
+          // Lock and prompt for the imported backup's password
+          await lockJournal();
+        } catch (err) {
+          console.error('Import failed:', err);
+          alert('Could not read backup file. Make sure it is a valid My Journal JSON backup.');
+        }
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS & INITIALIZATION
+         ======================================================================== */
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearLockError();
+        if (isSetupMode) {
+          handleCreateJournal(passwordInput.value, confirmPasswordInput.value);
+        } else {
+          handleUnlockJournal(passwordInput.value);
+        }
+      });
+
+      document.querySelectorAll('.eye-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-target');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.innerHTML = isHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+          btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+      });
+
+      lockBtn.addEventListener('click', () => {
+        lockJournal();
+      });
+
+      exportBtn.addEventListener('click', () => {
+        exportBackup();
+      });
+
+      headerImportBtn.addEventListener('click', triggerImportPicker);
+      lockImportBtn.addEventListener('click', triggerImportPicker);
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleImportFile(file);
+      });
+
+      // Reset 5-minute auto-lock timer on user activity
+      ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
+        window.addEventListener(evt, resetAutoLockTimer, { passive: true });
+      });
+
+      // Re-measure textarea heights on viewport resize
+      window.addEventListener('resize', () => {
+        if (!journalApp.hidden) {
+          journalFeed.querySelectorAll('.bullet-input').forEach(autoResizeTextarea);
+        }
+      });
+
+      // Flush pending debounced saves if the user closes or hides the tab
+      window.addEventListener('beforeunload', () => {
+        if (derivedKey && saveTimers.size > 0) {
+          flushAllPendingSaves();
+        }
+      });
+
+      // Initialize app on load
+      renderLockScreen();
+    })();
+  </script>
+</body>
+</html>
