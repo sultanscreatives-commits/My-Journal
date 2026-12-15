@@ -4,22 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Journal</title>
-  <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Journal</title>
 
-  <!-- Paste the favicon lines right here -->
+  <!-- Inline SVG pencil favicon (keeps the app a single file) -->
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E"
   />
-
-  <!-- Google Fonts: ... -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
 
   <!-- Google Fonts: Caveat for handwritten journal text, Lora for small serif title, Inter for crisp UI controls -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,10 +40,35 @@
       --danger-soft: #FEF2F2;
       --shadow-card: 0 2px 12px rgba(41, 37, 36, 0.05), 0 1px 3px rgba(41, 37, 36, 0.04);
       --shadow-lock: 0 8px 30px rgba(41, 37, 36, 0.07), 0 1px 4px rgba(41, 37, 36, 0.04);
+      --input-bg: #FCFBF9;
+      --input-focus-bg: #FFFFFF;
+      --hover-tint: rgba(41, 37, 36, 0.05);
 
       --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
       --font-serif: 'Lora', Georgia, Cambria, serif;
       --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Cozy dark mode palette */
+    [data-theme="dark"] {
+      --bg-page: #181512;
+      --bg-card: #221E1A;
+      --text-ink: #EDE8E0;
+      --text-muted: #A89F95;
+      --text-placeholder: #6E655D;
+      --accent: #D97706;
+      --accent-hover: #F59E0B;
+      --accent-soft: rgba(217, 119, 6, 0.18);
+      --accent-soft-text: #FBBF24;
+      --border-subtle: #38322B;
+      --scrollbar-thumb: #4A4238;
+      --danger: #FCA5A5;
+      --danger-soft: rgba(185, 28, 28, 0.22);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.2);
+      --shadow-lock: 0 8px 30px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.22);
+      --input-bg: #1B1815;
+      --input-focus-bg: #27221D;
+      --hover-tint: rgba(237, 232, 224, 0.07);
     }
 
     *,
@@ -105,11 +121,18 @@
        LOCK SCREEN (FIRST VISIT & RETURNING UNLOCK)
        ========================================================================== */
     .lock-screen {
+      position: relative;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px 16px;
+    }
+
+    .lock-theme-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
     }
 
     .lock-card {
@@ -186,7 +209,7 @@
       font-family: var(--font-ui);
       font-size: 14.5px;
       color: var(--text-ink);
-      background-color: #FCFBF9;
+      background-color: var(--input-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       outline: none;
@@ -196,7 +219,7 @@
     .password-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
-      background-color: #FFFFFF;
+      background-color: var(--input-focus-bg);
     }
 
     .eye-btn {
@@ -493,6 +516,12 @@
        LOCK SCREEN VIEW
        ======================================================================== -->
   <main id="lockScreen" class="lock-screen">
+    <button
+      type="button"
+      class="icon-btn lock-theme-btn theme-toggle-btn"
+      aria-label="Toggle dark mode"
+      title="Switch to dark mode"
+    ></button>
     <section class="lock-card" id="lockCard" aria-labelledby="lockHeading">
       <div class="lock-icon-wrap" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -572,6 +601,13 @@
       </div>
 
       <nav class="header-actions" aria-label="Journal controls">
+        <button
+          type="button"
+          class="icon-btn theme-toggle-btn"
+          aria-label="Toggle dark mode"
+          title="Switch to dark mode"
+        ></button>
+
         <button type="button" id="exportBtn" class="icon-btn" title="Export encrypted backup">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -612,6 +648,7 @@
          ======================================================================== */
       const STORAGE_SALT_KEY = 'journal_salt';
       const STORAGE_VERIFIER_KEY = 'journal_verifier';
+      const STORAGE_THEME_KEY = 'journal_theme';
       const ENTRY_KEY_PREFIX = 'journal_entry_';
       const VERIFIER_PLAINTEXT = 'journal-ok';
 
@@ -637,6 +674,24 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
           <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>`;
+
+      const MOON_SVG = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>`;
+
+      const SUN_SVG = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         </svg>`;
 
       /* ========================================================================
@@ -1376,7 +1431,27 @@
         }
       });
 
+      // Theme toggle (light / dark)
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+        document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+          btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+          btn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+          btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+      });
+
       // Initialize app on load
+      applyTheme(localStorage.getItem(STORAGE_THEME_KEY) === 'dark' ? 'dark' : 'light');
       renderLockScreen();
     })();
   </script>
