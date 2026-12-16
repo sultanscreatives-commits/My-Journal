@@ -658,11 +658,12 @@
       const AUTO_LOCK_IDLE_MS = 5 * 60 * 1000; // 5 minutes
 
       const SECTIONS = [
-        { key: 'today', label: 'Today' },
-        { key: 'wins', label: 'Wins' },
-        { key: 'fixes', label: 'Fixes' },
-        { key: 'thoughts', label: 'Thoughts' },
-        { key: 'tomorrow', label: 'Tomorrow' }
+        { key: 'todayThought', label: 'Today Thought', legacyKey: 'today' },
+        { key: 'win', label: 'Win', legacyKey: 'wins' },
+        { key: 'friction', label: 'Friction', legacyKey: 'fixes' },
+        { key: 'lesson', label: 'Lesson', legacyKey: 'thoughts' },
+        { key: 'tomorrowOnePercent', label: "Tomorrow's 1%", legacyKey: 'tomorrow' },
+        { key: 'grateful', label: 'Grateful' }
       ];
 
       const EYE_OPEN_SVG = `
@@ -751,14 +752,11 @@
       }
 
       function createEmptyEntry(dateKey) {
-        return {
-          date: dateKey,
-          today: [''],
-          wins: [''],
-          fixes: [''],
-          thoughts: [''],
-          tomorrow: ['']
-        };
+        const entry = { date: dateKey };
+        for (const sec of SECTIONS) {
+          entry[sec.key] = [''];
+        }
+        return entry;
       }
 
       /* ========================================================================
@@ -1056,7 +1054,10 @@
       function normalizeEntry(dateKey, raw) {
         const entry = { date: dateKey };
         for (const sec of SECTIONS) {
-          const list = Array.isArray(raw[sec.key]) ? raw[sec.key].map(String) : [''];
+          const source = Array.isArray(raw[sec.key])
+            ? raw[sec.key]
+            : (sec.legacyKey && Array.isArray(raw[sec.legacyKey]) ? raw[sec.legacyKey] : ['']);
+          const list = source.map(String);
           entry[sec.key] = list.length > 0 ? list : [''];
         }
         return entry;
